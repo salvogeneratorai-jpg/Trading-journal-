@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A0B10" />
+  <title>Trading Journal</title>
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-title">Trading Journal</span>
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="btnSearch" aria-label="Cerca">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M10 4a6 6 0 104.472 10.03l3.75 3.75 1.414-1.414-3.75-3.75A6 6 0 0010 4zm0 2a4 4 0 110 8 4 4 0 010-8z"/></svg>
+        </button>
+        <button class="icon-btn" id="btnAddTop" aria-label="Aggiungi">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M11 5h2v14h-2z"/><path fill="currentColor" d="M5 11h14v2H5z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Pages -->
+    <main class="pages">
+      <!-- CRUSCOTTO -->
+      <section class="page" data-page="dashboard">
+        <div class="card hero-card">
+          <div class="card-title">Diario</div>
+          <div class="card-subtitle">Tieni traccia delle tue emozioni e lezioni</div>
+
+          <div class="diary-header">
+            <button class="chip-btn" id="prevMonthBtn" aria-label="Mese precedente">‹</button>
+            <div class="chip month-chip" id="monthLabel">Febbraio 2026</div>
+            <button class="chip-btn" id="nextMonthBtn" aria-label="Mese successivo">›</button>
+
+            <div class="spacer"></div>
+            <button class="chip add-note" id="addNoteBtn">
+              <span class="chip-ico">＋</span>
+              <span>Aggiungi Nota</span>
+            </button>
+          </div>
+
+          <div class="calendar" id="calendar"></div>
+
+          <div class="mini-stats">
+            <div class="mini-card">
+              <div class="mini-label">Trade</div>
+              <div class="mini-value" id="dayTrades">0</div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-label">P&L</div>
+              <div class="mini-value" id="dayPL">0,00 €</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="monthly-stats-header">
+            <div class="section-title">MONTHLY STATS</div>
+            <div class="monthly-right">
+              <div class="chip month-chip" id="monthLabel2">Febbraio 2026</div>
+              <div class="chip" id="monthSummary">0,00 € • 0 days</div>
+            </div>
+          </div>
+
+          <div class="heatmap" id="heatmap"></div>
+
+          <!-- WEEKLY STATS: più larghe -->
+          <div class="weekly-grid" id="weeklyGrid"></div>
+
+          <div class="triple-stats">
+            <div class="mini-card">
+              <div class="mini-label">Mese</div>
+              <div class="mini-value" id="monthPL">0,00 €</div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-label">Giorni attivi</div>
+              <div class="mini-value" id="activeDays">0</div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-label">Media/giorno</div>
+              <div class="mini-value" id="avgPerDay">0,00 €</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Equity Curve</div>
+          <div class="card-subtitle">Andamento saldo (cumulato)</div>
+          <div class="chart-wrap">
+            <canvas id="equityChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Win / Loss</div>
+          <div class="card-subtitle">Distribuzione risultati</div>
+
+          <div class="legend">
+            <span class="legend-item"><span class="swatch sw-win"></span>Vincite</span>
+            <span class="legend-item"><span class="swatch sw-loss"></span>Perdite</span>
+            <span class="legend-item"><span class="swatch sw-be"></span>Breakeven</span>
+          </div>
+
+          <div class="chart-wrap small">
+            <canvas id="wlChart"></canvas>
+          </div>
+        </div>
+
+        <div class="stack-stats">
+          <div class="mini-card row">
+            <div class="ico">🏆</div>
+            <div>
+              <div class="mini-value" id="winRate">0%</div>
+              <div class="mini-label">Tasso di vittoria</div>
+            </div>
+          </div>
+          <div class="mini-card row">
+            <div class="ico">📌</div>
+            <div>
+              <div class="mini-value" id="totalTrades">0</div>
+              <div class="mini-label">Commercio totale</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- OPERAZIONI -->
+      <section class="page" data-page="trades">
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <div class="card-title">Operazioni</div>
+              <div class="card-subtitle"><span id="tradeCount">0</span> trade</div>
+            </div>
+            <button class="chip" id="newTradeBtn">
+              <span class="chip-ico">＋</span><span>Nuova Operazione</span>
+            </button>
+          </div>
+
+          <div class="search-row">
+            <div class="search">
+              <span class="search-ico">⌕</span>
+              <input id="tradeSearch" type="search" placeholder="Cerca..." autocomplete="off">
+            </div>
+            <button class="icon-btn" id="filterBtn" aria-label="Filtri">
+              <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M3 5h18v2H3V5zm4 6h10v2H7v-2zm3 6h4v2h-4v-2z"/></svg>
+            </button>
+          </div>
+
+          <div class="empty" id="tradesEmpty">
+            <div class="empty-ico">📈</div>
+            <div class="empty-title">Nessuna operazione registrata</div>
+            <div class="empty-sub">Inizia ad aggiungere le tue operazioni!</div>
+          </div>
+
+          <div class="trade-list" id="tradeList"></div>
+        </div>
+      </section>
+
+      <!-- PLAYBOOK -->
+      <section class="page" data-page="playbook">
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <div class="card-title">Playbook</div>
+              <div class="card-subtitle">Definisci i tuoi setup di trading</div>
+            </div>
+            <button class="chip" id="newSetupBtn">
+              <span class="chip-ico">＋</span><span>Nuovo Setup</span>
+            </button>
+          </div>
+
+          <div class="empty" id="setupsEmpty">
+            <div class="empty-ico">📖</div>
+            <div class="empty-title">Nessun setup definito</div>
+            <div class="empty-sub">Crea il tuo primo setup!</div>
+            <button class="primary" id="newSetupBtn2">＋ Nuovo Setup</button>
+          </div>
+
+          <div class="setup-list" id="setupList"></div>
+        </div>
+      </section>
+
+      <!-- REPORT -->
+      <section class="page" data-page="report">
+        <div class="card">
+          <div class="card-title">Report</div>
+          <div class="card-subtitle">Analisi dettagliata delle performance</div>
+
+          <div class="tabs">
+            <button class="tab active" data-report="symbol">Simbolo</button>
+            <button class="tab" data-report="session">Sessione</button>
+            <button class="tab" data-report="day">Giorno</button>
+            <button class="tab" data-report="tag">Tag</button>
+            <button class="tab" data-report="setup">Setup</button>
+            <button class="tab" data-report="errors">Errori</button>
+          </div>
+
+          <div class="empty" id="reportEmpty">
+            <div class="empty-ico">📊</div>
+            <div class="empty-title">Nessun dato disponibile</div>
+          </div>
+
+          <div id="reportBody" class="report-body hidden">
+            <div class="report-grid" id="reportGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- IMPOSTAZIONI -->
+      <section class="page" data-page="settings">
+        <div class="card">
+          <div class="card-title">Impostazioni</div>
+          <div class="card-subtitle">Gestisci i tuoi dati</div>
+
+          <div class="stats3">
+            <div class="mini-card">
+              <div class="mini-value" id="sTrades">0</div>
+              <div class="mini-label">Trade</div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-value" id="sSetups">0</div>
+              <div class="mini-label">Setup</div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-value" id="sNotes">0</div>
+              <div class="mini-label">Note</div>
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Importa</div>
+            <button class="row-btn" id="importJsonBtn">
+              <span class="row-ico">⬆</span>
+              <span>
+                <div class="row-title">Importa Backup JSON</div>
+                <div class="row-sub">Ripristina tutti i dati</div>
+              </span>
+            </button>
+            <button class="row-btn" id="importCsvBtn">
+              <span class="row-ico">🧾</span>
+              <span>
+                <div class="row-title">Importa CSV (MT4/MT5/TradingView)</div>
+                <div class="row-sub">Import base, poi adattabile</div>
+              </span>
+            </button>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Esporta</div>
+            <button class="row-btn" id="exportJsonBtn">
+              <span class="row-ico">⬇</span>
+              <span>
+                <div class="row-title">Esporta Backup JSON</div>
+                <div class="row-sub">Salva tutto in un file</div>
+              </span>
+            </button>
+            <button class="row-btn" id="exportCsvBtn">
+              <span class="row-ico">📄</span>
+              <span>
+                <div class="row-title">Esporta CSV</div>
+                <div class="row-sub">Tabella trades</div>
+              </span>
+            </button>
+          </div>
+
+          <div class="danger">
+            <div class="danger-title">Zona Pericolo</div>
+            <button class="danger-btn" id="wipeBtn">Cancella Tutti i Dati</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Action -->
+    <button class="fab" id="fab" aria-label="Aggiungi">
+      <span>＋</span>
+    </button>
+
+    <!-- Bottom Nav (FIXED e stabile) -->
+    <nav class="bottom-nav" id="bottomNav">
+      <button class="nav-item active" data-nav="dashboard">
+        <span class="nav-ico">▦</span><span class="nav-label">Cruscotto</span>
+      </button>
+      <button class="nav-item" data-nav="trades">
+        <span class="nav-ico">📈</span><span class="nav-label">Operazioni</span>
+      </button>
+      <button class="nav-item" data-nav="playbook">
+        <span class="nav-ico">📖</span><span class="nav-label">Playbook</span>
+      </button>
+      <button class="nav-item" data-nav="report">
+        <span class="nav-ico">📊</span><span class="nav-label">Report</span>
+      </button>
+      <button class="nav-item" data-nav="settings">
+        <span class="nav-ico">⚙</span><span class="nav-label">Impostazioni</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL ROOT -->
+  <div id="modalRoot" class="hidden"></div>
+
+  <input id="fileInput" type="file" class="hidden" />
+
+  <script src="./app.js"></script>
+</body>
+</html>

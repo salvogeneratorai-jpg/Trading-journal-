@@ -1,0 +1,18 @@
+{
+  "name": "Trading Journal",
+  "short_name": "Journal",
+  "id": "./index.html",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0A0B10",
+  "theme_color": "#0A0B10",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='512'%20height='512'%20viewBox='0%200%20512%20512'%3E%3Crect%20width='512'%20height='512'%20rx='120'%20fill='%230A0B10'/%3E%3Ccircle%20cx='150'%20cy='160'%20r='22'%20fill='%232D6BFF'/%3E%3Cpath%20d='M120%20352%20L200%20272%20L260%20312%20L330%20220%20L392%20260'%20fill='none'%20stroke='%2319D37D'%20stroke-width='28'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3Cpath%20d='M120%20214%20H392'%20stroke='rgba(232,236,245,0.18)'%20stroke-width='10'%20stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
